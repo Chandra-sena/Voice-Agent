@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chandra Sena's AI Interview Agent</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --primary-glow: rgba(0, 122, 255, 0.5);
+            --danger-glow: rgba(220, 53, 69, 0.5);
+            --background-color: #F0F2F5; /* Light grey background */
+            --card-background: #FFFFFF;
+            --text-color: #212529;
+            --subtle-text-color: #6C757D;
+            --border-color: #E9ECEF;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-background);
+            border-radius: 24px; /* Softer corners */
+            border: 1px solid var(--border-color);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+        
+        .header {
+            padding: 20px;
+            background: linear-gradient(135deg, #007AFF, #0056b3); /* Gradient header */
+            color: white;
+            text-align: center;
+            border-bottom: 1px solid transparent;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 30px;
+            text-align: center;
+            flex-grow: 1;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .mic-button {
+            background: linear-gradient(135deg, #007AFF, #0056b3);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .mic-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+
+        .mic-button.listening {
+            background: linear-gradient(135deg, #DC3545, #a71d2a);
+            transform: scale(1.1);
+            box-shadow: 0 0 0 0 var(--danger-glow);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            70% { box-shadow: 0 0 0 25px rgba(220, 53, 69, 0); }
+        }
+
+        .control-button {
+            background-color: #F8F9FA;
+            color: var(--subtle-text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .control-button:hover {
+            background-color: #E9ECEF;
+            transform: scale(1.1);
+        }
+
+        .status {
+            margin-top: -10px; /* Pull status text closer to buttons */
+            margin-bottom: 30px;
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--subtle-text-color);
+            height: 24px;
+        }
+
+        /* --- Transcript Styles --- */
+        .transcript-container {
+            background-color: var(--background-color);
+        }
+        .transcript-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .transcript-header h2 {
+            margin: 0;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--subtle-text-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        #toggleTranscript {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .transcript-body.hidden + .transcript-header #toggleTranscript {
+             transform: rotate(180deg);
+        }
+        .transcript-body {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 20px 24px;
+            transition: all 0.3s ease;
+        }
+        .transcript-body.hidden {
+            display: none;
+        }
+        .message {
+            margin-bottom: 12px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+        .user-message {
+            background-color: #E9ECEF;
+            color: #343A40;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+        .agent-message {
+            background: linear-gradient(135deg, #007AFF, #0056b3);
+            color: white;
+            border-bottom-left-radius: 4px;
+            margin-right: auto;
+        }
+        .message strong {
+            display: block;
+            font-size: 0.9em;
+            margin-bottom: 4px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        .message p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="chat-container">
+        <div class="header">
+            <h1>AI Interview Agent</h1>
+        </div>
+
+        <div class="transcript-container" id="transcriptContainer">
+            <div class="transcript-header">
+                <h2>Transcript</h2>
+                <button id="toggleTranscript" title="Toggle Transcript">↕️</button>
+            </div>
+            <div class="transcript-body" id="transcriptBody">
+                </div>
+        </div>
+
+        <div class="main-content">
+            <div class="status" id="status">Click the microphone to start</div>
+            <div class="button-group">
+                <button class="control-button" id="replayButton" title="Replay Last Answer" style="display: none;">🔄</button>
+                <button class="mic-button" id="micButton" title="Record Voice">🎤</button>
+                <button class="control-button" id="stopButton" title="Stop" style="display: none;">⏹️</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const micButton = document.getElementById('micButton');
+        const statusDiv = document.getElementById('status');
+        const stopButton = document.getElementById('stopButton');
+        const replayButton = document.getElementById('replayButton');
+        const transcriptContainer = document.getElementById('transcriptContainer');
+        const transcriptBody = document.getElementById('transcriptBody');
+        const toggleTranscript = document.getElementById('toggleTranscript');
+
+        // --- Speech API Setup ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        let indianMaleVoice = null;
+        let lastAgentResponse = ""; // Variable to store the last response for replay
+
+        // --- State Management ---
+        let isListening = false;
+
+        // --- Load Voices ---
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            indianMaleVoice = voices.find(voice => voice.lang === 'en-IN' && voice.name.includes('Male')) || voices.find(voice => voice.lang.includes('en') && voice.name.includes('Male'));
+        }
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        // --- Transcript Functions ---
+        toggleTranscript.addEventListener('click', () => {
+            transcriptBody.classList.toggle('hidden');
+        });
+
+        function addMessageToTranscript(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'You' ? 'user-message' : 'agent-message');
+            messageDiv.innerHTML = `<strong>${sender}</strong><p>${text}</p>`;
+            transcriptBody.appendChild(messageDiv);
+            transcriptBody.scrollTop = transcriptBody.scrollHeight; // Auto-scroll to bottom
+        }
+
+        // --- Speech Recognition Logic ---
+        recognition.continuous = false;
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        micButton.addEventListener('click', () => {
+            if (isListening) return;
+            window.speechSynthesis.cancel(); // Stop any current speech
+            recognition.start();
+        });
+
+        recognition.onstart = () => {
+            isListening = true;
+            micButton.classList.add('listening');
+            statusDiv.textContent = 'Listening...';
+            stopButton.style.display = 'inline-block';
+            replayButton.style.display = 'none';
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            addMessageToTranscript('You', transcript);
+            statusDiv.textContent = 'Thinking...';
+            sendQuestionToBackend(transcript);
+        };
+
+        recognition.onerror = (event) => {
+            statusDiv.textContent = 'Error or no speech detected. Try again.';
+        };
+
+        recognition.onend = () => {
+            isListening = false;
+            micButton.classList.remove('listening');
+            stopButton.style.display = 'none';
+        };
+
+        // --- Control Button Logic ---
+        stopButton.addEventListener('click', () => {
+            if (isListening) {
+                recognition.stop();
+            }
+            window.speechSynthesis.cancel();
+            statusDiv.textContent = 'Click the microphone to start';
+        });
+
+        replayButton.addEventListener('click', () => {
+            if (lastAgentResponse) {
+                speak(lastAgentResponse, false); // Replay without adding to transcript
+            }
+        });
+
+        // --- Backend Communication ---
+        async function sendQuestionToBackend(question) {
+            try {
+                const response = await fetch('/api/ask/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+                if (!response.ok) throw new Error(`Server error: ${response.statusText}`);
+                
+                const data = await response.json();
+                const answer = data.answer || data.error || "Sorry, I encountered an error.";
+                speak(answer, true); // Speak and add to transcript
+                
+            } catch (error) {
+                console.error('Error:', error);
+                speak("Connection error. Please check the server.", true);
+            }
+        }
+
+        // --- Text-to-Speech Function ---
+        function speak(text, addToTranscript) {
+            window.speechSynthesis.cancel();
+            lastAgentResponse = text; // Save for replay
+            
+            if (addToTranscript) {
+                addMessageToTranscript('Agent', text);
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (indianMaleVoice) utterance.voice = indianMaleVoice;
+            
+            statusDiv.textContent = 'Speaking...';
+            
+            utterance.onend = () => {
+                statusDiv.textContent = 'Click the microphone to start';
+                replayButton.style.display = 'inline-block'; // Show replay button after speaking
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
