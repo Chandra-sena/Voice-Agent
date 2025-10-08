@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-of+7^(snl7e0!5_iim8^m_=u5^ceg5mk35w8c5(=ditbo67ug8
 DEBUG = False
 
 ALLOWED_HOSTS = ['*']
-
+CSRF_TRUSTED_ORIGINS = ['https://*.hf.space', 'https://*.up.railway.app']
 
 # Application definition
 
